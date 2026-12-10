@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishGuard — Détection d'URL de phishing</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><span class="logo">🛡️</span> PhishGuard</a>
+    <nav>
+      <a href="#analyse">Analyser</a>
+      <a href="#fonctionnement">Fonctionnement</a>
+      <a href="#performances">Performances</a>
+      <a href="#limites">Limites</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <p class="badge">Projet de Machine Learning · LightGBM · PhiUSIIL</p>
+    <h1>Cette URL est-elle<br><span>un piège ?</span></h1>
+    <p class="lead">Colle une adresse web : notre modèle analyse sa forme et estime en une seconde s'il s'agit d'un site légitime ou d'une tentative de phishing.</p>
+
+    <form id="formulaire" class="recherche" autocomplete="off">
+      <input id="url" type="text" placeholder="https://exemple.com/chemin?x=1" spellcheck="false" aria-label="URL à analyser">
+      <button type="submit" id="bouton">Analyser</button>
+    </form>
+    <div class="exemples">
+      <span>Essayer :</span>
+      <button class="chip-btn" data-url="https://www.wikipedia.org">🌐 Site simple</button>
+      <button class="chip-btn" data-url="http://secure-login-paypal.com.verify-account.xyz/update?id=839201&session=a1b2c3">🎣 Faux login</button>
+      <button class="chip-btn" data-url="http://192.168.10.5/bank/login.php?user=admin&pass=">🏦 Adresse IP</button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <section id="analyse" class="resultat" hidden>
+    <div id="carte" class="carte">
+      <div class="jauge-zone">
+        <svg viewBox="0 0 200 115" class="jauge" aria-hidden="true">
+          <defs>
+            <linearGradient id="degrade" x1="0" x2="1">
+              <stop offset="0" stop-color="#3A9D5D"/><stop offset=".5" stop-color="#F2C14E"/><stop offset="1" stop-color="#D1495B"/>
+            </linearGradient>
+          </defs>
+          <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#E3E9F1" stroke-width="16" stroke-linecap="round"/>
+          <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#degrade)" stroke-width="16" stroke-linecap="round"/>
+          <g id="aiguille" style="transform-origin:100px 100px; transform:rotate(-90deg); transition:transform 1s cubic-bezier(.2,.8,.2,1)">
+            <line x1="100" y1="100" x2="100" y2="34" stroke="#1F3A5F" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="100" cy="100" r="8" fill="#1F3A5F"/>
+          </g>
+        </svg>
+        <div class="jauge-texte"><strong id="pourcentage">0 %</strong><small>risque de phishing</small></div>
+      </div>
+      <div class="verdict">
+        <h2 id="titre-verdict"></h2>
+        <p id="texte-verdict"></p>
+        <p class="url-analysee" id="url-analysee"></p>
+      </div>
+    </div>
+
+    <h3>Ce que le modèle a observé</h3>
+    <div id="puces" class="puces"></div>
+    <details>
+      <summary>Voir les 18 caractéristiques complètes</summary>
+      <table id="table-carac"></table>
+    </details>
+  </section>
+
+  <section id="fonctionnement" class="bloc">
+    <h2>Comment ça marche</h2>
+    <div class="etapes">
+      <div class="etape"><b>1</b><h4>L'URL</h4><p>Tu saisis une adresse web.</p></div>
+      <div class="etape"><b>2</b><h4>Extraction</h4><p>On calcule 18 mesures : longueur, sous-domaines, chiffres, caractères spéciaux, HTTPS…</p></div>
+      <div class="etape"><b>3</b><h4>Modèle</h4><p>LightGBM, un ensemble d'arbres de décision entraîné sur 235 795 URL.</p></div>
+      <div class="etape"><b>4</b><h4>Verdict</h4><p>Légitime ou phishing, avec un score de confiance.</p></div>
+    </div>
+  </section>
+
+  <section id="performances" class="bloc">
+    <h2>Performances du modèle</h2>
+    <p class="sous">Mesurées sur 47 159 URL jamais vues pendant l'entraînement.</p>
+    <div class="stats">
+      <div class="stat"><strong>{{ perf.accuracy }} %</strong><span>Accuracy</span></div>
+      <div class="stat"><strong>{{ perf.f1 }} %</strong><span>F1-score</span></div>
+      <div class="stat"><strong>{{ perf.recall_phishing }} %</strong><span>Phishing détectés</span></div>
+      <div class="stat"><strong>{{ perf.roc_auc }}</strong><span>ROC-AUC</span></div>
+    </div>
+  </section>
+
+  <section id="limites" class="bloc limites">
+    <h2>À savoir</h2>
+    <ul>
+      <li>Le modèle n'analyse que la <b>forme de l'URL</b>, pas le contenu de la page.</li>
+      <li>Dans le jeu de données, les URL légitimes sont presque toutes de simples noms de domaine : une URL légitime avec un long chemin ou des paramètres (par exemple une recherche Google) peut être classée à tort comme phishing.</li>
+      <li>Le résultat est une <b>aide à la décision</b>, pas une garantie.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Projet de Machine Learning · Siwar Zahi, Roudaina Hamdoun, Fatma Berrazaga</div>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
