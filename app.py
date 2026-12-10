@@ -16,9 +16,7 @@ if not FICHIER_MODELE.exists():
 modele = joblib.load(FICHIER_MODELE)
 
 # Performances mesurées sur le jeu de test (affichées sur la page)
-PERFORMANCES = {"accuracy": 99.68, "f1": 99.72, "recall_phishing": 99.40, "roc_auc": 0.9987}
-
-
+PERFORMANCES = {"accuracy": 98.69, "f1": 98.87, "recall_phishing": 97.38, "roc_auc": 0.9945}
 @app.get("/")
 def accueil():
     return render_template("index.html", perf=PERFORMANCES)
